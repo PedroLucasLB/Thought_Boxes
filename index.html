@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Caixinhas — Mente Organizada &amp; Finanças</title>
+  <meta name="description" content="Organize pensamentos em caixinhas infinitas, árvores, tabelas, cálculos e controle financeiro com simulador de decisões." />
+  <meta name="theme-color" content="#f6f4ef" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Backdrop for mobile/tablet drawer -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar: Infinite Box Tree -->
+    <aside id="sidebar" class="sidebar" aria-label="Árvore de Caixinhas">
+      <div class="sidebar-header">
+        <div class="brand" id="brand-home" role="button" tabindex="0" title="Ir para o Início">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+              <path d="m3.3 7 8.7 5 8.7-5"/>
+              <path d="M12 22V12"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Caixinhas</span>
+            <span class="brand-subtitle">Árvore Mental &amp; Contas</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Fechar menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Search -->
+      <div class="sidebar-search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="box-search-input" type="search" placeholder="Buscar caixinha ou nota..." autocomplete="off" />
+      </div>
+
+      <!-- Primary Nav -->
+      <nav class="sidebar-nav" aria-label="Visões principais">
+        <button class="nav-pill" data-view="dashboard">
+          <span class="nav-pill-icon">🏠</span>
+          <span>Visão Geral</span>
+        </button>
+        <button class="nav-pill" data-view="mindmap">
+          <span class="nav-pill-icon">🌿</span>
+          <span>Mapa Mental</span>
+        </button>
+        <button class="nav-pill" data-view="finance">
+          <span class="nav-pill-icon">💰</span>
+          <span>Finanças &amp; Simulador</span>
+        </button>
+      </nav>
+
+      <!-- Tree Header -->
+      <div class="tree-section-header">
+        <span>SUAS CAIXINHAS</span>
+        <button id="add-root-box-btn" class="btn-mini" title="Nova caixinha principal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Nova
+        </button>
+      </div>
+
+      <!-- Infinite Tree List -->
+      <div id="box-tree" class="box-tree" role="tree"></div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button id="theme-toggle-btn" class="footer-action-btn" title="Alternar tema claro/escuro">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Tema Escuro</span>
+        </button>
+        <button id="backup-btn" class="footer-action-btn" title="Exportar ou importar seus dados">
+          <span>💾</span>
+          <span>Backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn tablet-down-only" aria-label="Abrir árvore de caixinhas">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div id="breadcrumbs" class="breadcrumbs" aria-label="Caminho da caixinha"></div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="cloud-status-chip" class="cloud-chip" title="Sincronização na Nuvem (Supabase)">
+            <span class="cloud-dot"></span>
+            <span id="cloud-status-label">Nuvem</span>
+          </button>
+          <div id="quick-balance-chip" class="balance-chip" role="button" tabindex="0" title="Ver resumo financeiro">
+            <span class="balance-chip-label">Livre:</span>
+            <strong id="quick-balance-value">R$ 0,00</strong>
+          </div>
+          <button id="open-calc-btn" class="btn btn-secondary btn-sm" title="Abrir calculadora rápida">
+            <span>🧮</span>
+            <span class="hide-xs">Calculadora</span>
+          </button>
+          <button id="quick-add-box-btn" class="btn btn-primary btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="hide-xs">Nova Caixinha</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Workspace -->
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação rápida mobile">
+      <button class="mobile-nav-btn" data-view="dashboard">
+        <span>🏠</span>
+        <small>Início</small>
+      </button>
+      <button class="mobile-nav-btn" id="mobile-boxes-btn">
+        <span>📦</span>
+        <small>Caixinhas</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="mindmap">
+        <span>🌿</span>
+        <small>Mapa</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="finance">
+        <span>💰</span>
+        <small>Finanças</small>
+      </button>
+      <button class="mobile-nav-btn" id="mobile-calc-btn">
+        <span>🧮</span>
+        <small>Calcular</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Floating / Drawer Calculator -->
+  <aside id="calc-drawer" class="calc-drawer" aria-label="Calculadora inteligente" hidden>
+    <div class="calc-drawer-header">
+      <div class="calc-drawer-title">
+        <span>🧮</span>
+        <strong>Calculadora Inteligente</strong>
+      </div>
+      <button id="close-calc-btn" class="icon-btn" aria-label="Fechar calculadora">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="calc-drawer-body">
+      <div class="calc-display-card">
+        <input id="calc-expr-input" class="calc-expr-input" type="text" placeholder="Ex: (1850 + 320) * 12 ou parcela(3200, 10)" autocomplete="off" />
+        <div id="calc-live-result" class="calc-live-result">R$ 0,00</div>
+        <div class="calc-display-actions">
+          <button id="calc-copy-btn" class="btn-mini">Copiar valor</button>
+          <button id="calc-send-finance-btn" class="btn-mini accent">Enviar p/ Finanças</button>
+        </div>
+      </div>
+
+      <div class="calc-keypad" id="calc-keypad">
+        <button data-key="C" class="key-muted">C</button>
+        <button data-key="(" class="key-muted">(</button>
+        <button data-key=")" class="key-muted">)</button>
+        <button data-key="/" class="key-op">÷</button>
+
+        <button data-key="7">7</button>
+        <button data-key="8">8</button>
+        <button data-key="9">9</button>
+        <button data-key="*" class="key-op">×</button>
+
+        <button data-key="4">4</button>
+        <button data-key="5">5</button>
+        <button data-key="6">6</button>
+        <button data-key="-" class="key-op">−</button>
+
+        <button data-key="1">1</button>
+        <button data-key="2">2</button>
+        <button data-key="3">3</button>
+        <button data-key="+" class="key-op">+</button>
+
+        <button data-key="0">0</button>
+        <button data-key=",">,</button>
+        <button data-key="BACK" class="key-muted">⌫</button>
+        <button data-key="=" class="key-eq">=</button>
+      </div>
+
+      <div class="calc-helpers">
+        <span class="helper-title">Atalhos de fórmula:</span>
+        <div class="helper-chips">
+          <button class="helper-chip" data-insert="parcela(3000, 12)">parcela(valor, n)</button>
+          <button class="helper-chip" data-insert="soma(100, 250, 80)">soma(...)</button>
+          <button class="helper-chip" data-insert="1500 * 0.15">15% de valor</button>
+        </div>
+      </div>
+
+      <div class="calc-history-section">
+        <div class="calc-history-header">
+          <span>Histórico de contas</span>
+          <button id="clear-calc-history-btn" class="btn-text">Limpar</button>
+        </div>
+        <div id="calc-history-list" class="calc-history-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="modal-root" hidden></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/mindmap.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
